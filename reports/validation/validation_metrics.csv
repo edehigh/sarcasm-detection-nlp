@@ -1,0 +1,9 @@
+Model,Accuracy,Precision,Recall,F1_sarcastic,Macro_F1
+Majority Class,0.7493,0.0,0.0,0.0,0.4283
+TF-IDF + Logistic Regression,0.7536,0.8,0.023,0.0447,0.4516
+TF-IDF + Multinomial NB,0.7493,0.0,0.0,0.0,0.4283
+TF-IDF + Linear SVM,0.7262,0.3824,0.1494,0.2149,0.5245
+TF-IDF + Whole-Text VADER + LR,0.755,1.0,0.023,0.0449,0.4522
+Full Proposed Model,0.7536,0.7143,0.0287,0.0552,0.4568
+Ablation 1: Localized VADER,0.7565,1.0,0.0287,0.0559,0.458
+Ablation 2: Linguistic,0.7507,0.5455,0.0345,0.0649,0.4605
