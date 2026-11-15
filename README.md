@@ -184,7 +184,7 @@ We calculate two features from local text segments:
 The difference between the maximum and minimum segment-level compound scores:
 
 $$
-R = \max_i(s_i) - \min_i(s_i)
+R = \max\nolimits_i(s_i) - \min\nolimits_i(s_i)
 $$
 
 **Polarity contrast**
