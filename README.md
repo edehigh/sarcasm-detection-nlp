@@ -183,21 +183,21 @@ We calculate two features from local text segments:
 
 The difference between the maximum and minimum segment-level compound scores:
 
-\[
-R = \max_i(s_i)-\min_i(s_i)
-\]
+$$
+R = \max_i(s_i) - \min_i(s_i)
+$$
 
 **Polarity contrast**
 
 A binary feature indicating whether both positive and negative segment-level sentiment occur:
 
-\[
+$$
 C =
 \begin{cases}
-1, & \max_i(s_i)\geq 0.05 \text{ and } \min_i(s_i)\leq -0.05\\
+1, & \max_i(s_i) \geq 0.05 \text{ and } \min_i(s_i) \leq -0.05 \\
 0, & \text{otherwise}
 \end{cases}
-\]
+$$
 
 Here, \(s_i\) represents the VADER compound score for segment \(i\).
 
