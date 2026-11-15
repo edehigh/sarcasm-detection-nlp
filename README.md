@@ -1,5 +1,4 @@
 # sarcasm-detection-nlp
-Sarcasm detection using localized sentiment incongruity and linguistic features
 
 # Sarcasm Detection Using Sentiment Incongruity and Linguistic Features
 
@@ -72,6 +71,7 @@ sarcasm-detection-nlp/
 │       ├── sliding_window_metrics.csv
 │       └── segmentation_comparison.csv
 ├── .gitignore
+├── LICENSE-DATA
 ├── README.md
 └── requirements.txt
 ```
