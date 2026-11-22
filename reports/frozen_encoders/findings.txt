@@ -1,0 +1,28 @@
+Frozen Twitter encoder experiment - findings
+
+1. Proposed method P (average of two frozen Twitter encoders with Logistic Regression)
+   Test F1 (sarcastic): 0.3732  precision 0.2550  recall 0.6950
+   Lexical model LEX:   0.3034
+   TF-IDF baseline B0:  0.2904
+   P minus LEX on the test set: +0.0696 (95% bootstrap interval +0.0219 to +0.1177)
+
+2. Ranking quality (ROC AUC, cross-validation / test)
+   LEX: 0.6388 / 0.6322
+   P:   0.7661 / 0.7195
+   Twitter encoders alone (cross-validation): 0.7378, 0.7481, 0.7399
+   General encoder MiniLM (cross-validation): 0.6265
+
+3. Threshold tuning
+   Mean F1 gain in cross-validation: +0.0191
+   Mean F1 gain on the test set:     -0.0131
+   Models with a test gain above +0.01: 0 of 10
+
+4. Class share
+   Training share of sarcastic tweets: 0.2501; test share: 0.1429
+   B0:  CV F1 0.3611 -> converted to test share 0.2681 -> measured test F1 0.2904
+   LEX: CV F1 0.3820 -> converted to test share 0.2886 -> measured test F1 0.3034
+   P:   CV F1 0.5364 -> converted to test share 0.4071 -> measured test F1 0.3732
+
+5. Compute
+   Embedding time for the two encoders in P during this run: 50 s
+   (a value near zero means the embeddings were loaded from data/cache)

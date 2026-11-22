@@ -71,7 +71,8 @@ sarcasm-detection-nlp/
 │   ├── 02_validation_experiments.ipynb
 │   ├── 03_test_evaluation.ipynb
 │   ├── 04_sliding_window_experiment.ipynb
-│   └── 05_class_weight_experiment.ipynb
+│   ├── 05_class_weight_experiment.ipynb
+│   └── 06_frozen_encoder_experiment.ipynb
 ├── src/
 │   ├── __init__.py
 │   ├── data_loader.py
@@ -319,6 +320,7 @@ Run the notebooks in numerical order, from the `notebooks/` directory:
 | `03_test_evaluation.ipynb` | Retrain models 1 to 8 on all training data, evaluate on the official test set, run the error analysis | `reports/test_evaluation/`, 2 figures |
 | `04_sliding_window_experiment.ipynb` | Compare non-overlapping and sliding-window segmentation | `reports/sliding_window/`, 1 figure |
 | `05_class_weight_experiment.ipynb` | Measure the effect of class weighting, with cross-validation and a comparison with published results | `reports/class_weighting/`, 1 figure |
+| `06_frozen_encoder_experiment.ipynb` | Optional. Test frozen Twitter encoders, threshold tuning and the effect of the class share. Needs `torch` and `transformers` | `reports/frozen_encoders/`, 1 figure |
 
 **Order matters for one step:** notebook 03 reads `reports/validation/validation_metrics.csv`, which notebook 02 writes.
 
@@ -389,6 +391,39 @@ The iSarcasmEval organisers report results on the same test set with the same me
 | Organisers' SVM baseline | 0.275 |
 | Our TF-IDF + Linear SVM (default weights) | 0.2310 |
 | Our proposed model (default weights) | 0.0818 |
+
+### 11.4 Frozen Twitter encoders (notebook 06, optional)
+
+Notebook 06 tests a second proposed method. Two language models pretrained on tweets (BERTweet and Twitter RoBERTa) read each tweet and turn it into one vector. The models are frozen, which means their weights are never updated. A class-weighted Logistic Regression is trained on each set of vectors, and the two probabilities are averaged. Nothing is fine-tuned, so no GPU is needed. The whole notebook runs in about 2 minutes on a laptop CPU once the models are downloaded.
+
+Every choice was fixed from cross-validation on the training set before the test set was evaluated. The plan is in `research/protocol.md`.
+
+| Model | CV ROC AUC | Test ROC AUC | Test sarcastic F1 |
+|---|---:|---:|---:|
+| Word TF-IDF, class-weighted LR (raw text) | 0.6202 | 0.6214 | 0.2904 |
+| Word + character TF-IDF + style counts | 0.6388 | 0.6322 | 0.3034 |
+| General sentence encoder (MiniLM) | 0.6265 | 0.6223 | 0.3096 |
+| BERTweet alone | 0.7481 | 0.6871 | 0.3312 |
+| **Proposed: BERTweet + Twitter RoBERTa** | **0.7661** | **0.7195** | **0.3732** |
+| With a third encoder trained on irony labels | 0.7718 | 0.7425 | 0.3844 |
+
+ROC AUC measures how well a model ranks sarcastic tweets above non-sarcastic ones. It does not depend on the decision threshold or on the share of sarcastic tweets.
+
+Findings:
+
+- The proposed method reaches a test F1 of 0.3732 (95% bootstrap interval 0.3284 to 0.4162). The gain over the best lexical model is +0.0696 (interval +0.0219 to +0.1177).
+- Pretraining on tweets is what helps. The three Twitter encoders score 0.7378 to 0.7481 in cross-validation whether they were also trained on sentiment labels, irony labels or no labels. A general sentence encoder scores 0.6265, no better than TF-IDF features.
+- Tuning the decision threshold raises F1 in cross-validation (by up to +0.0625) but not on the test set (mean change -0.0131, no model gains more than +0.01).
+- The share of sarcastic tweets explains most of the gap between validation and test scores. The training data is 25.0% sarcastic and the test data 14.3%. For the lexical model, cross-validation F1 is 0.3820. The same true positive and false positive rates give 0.2886 at the test share. The measured test F1 is 0.3034.
+- The encoder models lose some ranking quality on the test set (ROC AUC 0.7661 to 0.7195), so their test F1 is below the converted value (0.4071 converted, 0.3732 measured).
+
+Notebook 06 needs two extra packages and an internet connection for the first run:
+
+```bash
+python -m pip install -r requirements-encoders.txt
+```
+
+We have not checked whether the course virtual environment contains `torch` and `transformers`. Notebooks 00 to 05 do not need them.
 
 ## 12. Reproducibility Notes
 

@@ -5,7 +5,7 @@ from sklearn.svm import LinearSVC
 RANDOM_STATE = 42
 
 
-def make_logistic_regression(class_weight=None):
+def make_logistic_regression(class_weight=None, C=1.0):
     """Create the Logistic Regression classifier used across the project.
 
     `class_weight=None` treats every training example equally.
@@ -16,9 +16,13 @@ def make_logistic_regression(class_weight=None):
     optimizer stops earlier, and tweets very close to the decision boundary
     were classified differently by different scikit-learn versions. The strict
     setting makes the reported results repeatable across versions.
+
+    `C` is the inverse regularization strength. Smaller values keep the
+    weights smaller, which matters for the dense encoder embeddings.
     """
 
     return LogisticRegression(
+        C=C,
         max_iter=10000,
         tol=1e-8,
         random_state=RANDOM_STATE,
