@@ -425,6 +425,31 @@ python -m pip install -r requirements-encoders.txt
 
 We have not checked whether the course virtual environment contains `torch` and `transformers`. Notebooks 00 to 05 do not need them.
 
+### 11.5 Extended analyses (scripts in `research/experiments/`)
+
+Six further analyses were planned in `research/protocol.md` (addendum 4) before they were run. Their result files are in `reports/extended/`, and every number is listed in `research/research-log.md`.
+
+| Analysis | Main result |
+|---|---|
+| Second data set (SemEval-2018 irony detection), no re-tuning | Proposed method test F1 0.7217; lexical model 0.5687; 2018 top system 0.705 |
+| Fine-tuned BERTweet as a reference, 3 seeds | Mean test F1 0.4439, about 2 minutes per run on a laptop GPU. Fine-tuning beats the frozen method (0.3732) |
+| Learning curve | The proposed method with 277 training tweets (ROC AUC 0.6837) beats the lexical model with all 2,773 (0.6388) |
+| Subtask C, pick the sarcastic text of a pair, without training on pairs | Accuracy 0.745 on the 200 official pairs; lexical model 0.610; organisers' BERT baseline 0.765 |
+| Results by sarcasm type | Recall rises from 0.3945 to 0.6478 overall and for all six types. Satire, understatement and overstatement stay hard |
+| Why encoder ranking drops on the test set (post-hoc) | More false alarms on non-sarcastic test tweets (false positive rate 0.2563 to 0.3383). Tweet length alone gives ROC AUC 0.6908 on the test set and 0.4919 on the training set |
+
+To re-run them (after notebook 06 has been run once):
+
+```bash
+cd research/experiments
+python a1_second_dataset.py      # needs the SemEval-2018 files in data/external/
+python a2_a5_a6.py               # needs task_C_En_test.csv in data/external/
+python a3_test_drop.py
+python a4_finetune_reference.py  # fine-tunes a model; a GPU is recommended
+```
+
+The extra data files come from the public repositories `Cyvhee/SemEval2018-Task3` and `iabufarha/iSarcasmEval` on GitHub. They are not stored in this repository.
+
 ## 12. Reproducibility Notes
 
 - Training/validation split uses `random_state=42`. Classifiers use `random_state=42`.

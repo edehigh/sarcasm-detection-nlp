@@ -56,11 +56,41 @@ set (15 splits). Source of every number: `research/research-log.md`,
 - The first validation run of notebook 06 reproduced the research numbers;
   E2 and E4 moved by under 0.003 F1 because of the stricter solver tolerance.
 
+## Added results (six additions, protocol addendum 4)
+
+7. **The method transfers.** On SemEval-2018 irony detection, with no
+   re-tuning, P scores test F1 0.7217. The lexical model scores 0.5687, the
+   organisers' SVM baseline 0.589 and the 2018 top system 0.705. Twitter
+   encoders beat the lexical model in 15 of 15 splits. VADER features again
+   give nothing (-0.0002 AUC, 8/15).
+8. **Fine-tuning is better than freezing.** BERTweet fine-tuned for 4 epochs
+   scores mean test F1 0.4439 over 3 seeds (0.4306 to 0.4522), against 0.3732
+   for P, in about 2 minutes on a laptop GPU. Even P's best possible threshold
+   on the test set gives only 0.3973.
+9. **The frozen method is label-efficient.** With 277 training tweets P reaches
+   CV AUC 0.6837, above the lexical model with all 2,773 (0.6388).
+10. **Zero-shot pair ranking works.** Without seeing any pair, P picks the
+    sarcastic text in 74.5% of the 200 official Subtask C pairs (lexical model
+    61.0%, organisers' BERT baseline 0.765, median team 0.7425).
+11. **Gains hold for every sarcasm type.** Recall rises from 0.3945 to 0.6478
+    overall. Satire, understatement and overstatement remain hard.
+12. **The test-set drop is a false-alarm problem.** P's false positive rate
+    rises from 0.2563 to 0.3383 on the test set while its true positive rate
+    does not fall. Test tweets are separable from training tweets with AUC 0.86
+    in both classes.
+13. **Length is a test-only cue.** Tweet length alone gives AUC 0.6908 on the
+    test set and 0.4919 on the training set (post-hoc observation).
+14. **Threshold tuning depends on class share.** It helped lexical models on
+    the irony data (39.7% positive, +0.02 to +0.04 F1) and hurt on iSarcasmEval
+    (14.3% positive). The earlier claim "tuning does not transfer" holds only
+    for a low positive share.
+
 ## Open questions
 
-- Encoder test AUC is 0.03 to 0.06 below CV AUC (E3: 0.7481 to 0.6871). The
-  test data was collected differently. Which property of the test tweets
-  causes the drop is not known.
+- Encoder test AUC is 0.03 to 0.06 below CV AUC. The cause is more false
+  alarms on non-sarcastic test tweets (finding 12). Why those tweets look
+  sarcastic is still not known; length is ruled out.
+- CPU-only time for fine-tuning was not measured.
 - The irony-trained encoder is the only one that keeps its AUC on the test
   set (0.7399 both). One data set, one run: could be chance.
 - Not tested in the course virtual environment. `torch` and `transformers`
