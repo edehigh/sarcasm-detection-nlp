@@ -16,6 +16,20 @@ INTENSIFIERS = {
     "super", "highly", "utterly"
 }
 
+# Tweets often use typographic apostrophes (don’t) instead of straight ones (don't)
+APOSTROPHE_VARIANTS = str.maketrans({"’": "'", "‘": "'", "ʼ": "'", "`": "'"})
+
+# Match words while keeping contractions such as "don't" as a single token
+TOKEN_PATTERN = re.compile(r"\b\w+(?:'\w+)*\b")
+
+
+def tokenize(text):
+    """Lowercase a text and split it into word tokens, keeping contractions."""
+
+    # Normalize apostrophes first so "don’t" and "don't" produce the same token
+    normalized = text.lower().translate(APOSTROPHE_VARIANTS)
+    return TOKEN_PATTERN.findall(normalized)
+
 
 def extract_linguistic_features(text):
     """Extract punctuation, negation, and intensifier counts."""
@@ -25,7 +39,7 @@ def extract_linguistic_features(text):
     question_count = text.count("?")
 
     # Tokenize words while retaining contractions for negation detection
-    tokens = re.findall(r"\b[\w]+(?:['’][\w]+)*\b", text.lower())
+    tokens = tokenize(text)
 
     # Count negations and intensifiers as potential linguistic cues
     negation_count = sum(token in NEGATIONS for token in tokens)
