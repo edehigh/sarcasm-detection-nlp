@@ -89,3 +89,28 @@ EXPLORATORY and is marked as such.
 - Fixed feature configuration for round 3 and for the final model, chosen from
   round 2 as the planned combination: normalize + word TF-IDF + char(1,4)
   TF-IDF + style counts, C=1.
+
+## Addendum 2 (locked before round 5)
+
+- Selection metric from here on: ROC AUC on the 15 cross-validation splits.
+  Reason: round 3 showed that F1 at the training class ratio rewards decision
+  rules that do not transfer to another ratio. AUC does not depend on the
+  ratio. F1 is still the reported metric.
+- H9 frozen encoder features. Mean-pooled embeddings from a frozen pretrained
+  encoder, fed to class-weighted Logistic Regression, should rank tweets
+  better than lexical features (AUC above 0.6388). No fine-tuning, CPU only.
+  Candidates, fixed in advance:
+  E1 `sentence-transformers/all-MiniLM-L6-v2`,
+  E2 `cardiffnlp/twitter-roberta-base-sentiment-latest`,
+  E3 `vinai/bertweet-base`,
+  E4 `cardiffnlp/twitter-roberta-base-irony` (trained on SemEval-2018 irony
+  labels, so it counts as external labeled data and is reported separately).
+  Regularisation C from {0.01, 0.1, 1} by cross-validation AUC.
+- H10 fusion. Averaging the probabilities of the lexical model
+  (word + char(1,4) + style) and the best encoder model should beat both.
+- Compute budget: embedding all 4,867 tweets must take under 15 minutes on a
+  laptop CPU.
+- Final test evaluation (once): decision rule is class-weighted Logistic
+  Regression at the 0.5 threshold, as in all earlier results. The tuned
+  threshold is reported next to it, with the prediction that it gives no gain
+  on the test set (within 0.01 F1).

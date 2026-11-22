@@ -33,3 +33,26 @@
 - Literature: I2C and JCT saw validation 0.40-0.60 collapse to 0.18-0.25 on
   test. Nobody has analysed this as distribution shift.
 - Direction: DEEPEN on the decision rule. New hypothesis H8 below.
+
+## Round 3 (H8 shift-aware threshold) - REFUTED
+- EM class-ratio estimates are right on average (0.067, 0.108, 0.154, 0.266,
+  0.424 for true 0.05, 0.10, 0.143, 0.25, 0.40) but noisy (sd 0.08-0.10).
+- Shift-aware F1 at ratio 0.143: 0.2668, below the training-ratio threshold
+  (0.2857) and the fixed 0.5 threshold (0.2887). Oracle ratio: 0.2940.
+- Side finding: one fixed model scores F1 0.43 at ratio 0.25 and 0.29 at
+  0.143. At ratio 0.143 every decision rule lands within 0.006 of the oracle.
+  The +0.066 gain from threshold tuning is a property of the 25% ratio.
+- Check on existing numbers: B0 has CV TPR 0.383 and FPR 0.246. Converted to
+  ratio 0.143 this gives F1 0.268. Measured test F1 was 0.2904. So the drop
+  from 0.3611 (CV) to 0.2904 (test) is explained by the class ratio alone.
+
+## Round 4 (ratio-free view, ROC AUC, EXPLORATORY metric)
+- B1 0.6040; +style +0.0259 (15/15); +char(1,4) +0.0156 (13/15);
+  word+char+style 0.6388, +0.0348 (15/15); adding VADER +0.0010 more.
+- Rephrase negatives -0.0075 (3/15); pair lexicon +0.0030 (9/15).
+- Ranking quality is the limit: AUC 0.64 caps F1 near 0.29 at ratio 0.143.
+
+## Reflection 2
+- Decision rules cannot help at the test ratio. Only better ranking can.
+- Lexical features plateau near AUC 0.64. Direction: BROADEN to frozen
+  pretrained encoders as feature extractors (no fine-tuning), H9.
