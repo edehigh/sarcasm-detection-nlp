@@ -73,3 +73,31 @@
 - Averaging encoder probabilities helps: E2+E3 0.7661, E2+E3+E4 0.7718
   (+0.0315 and +0.0372 over E3 C=0.01, both 15/15). The encoders are equally
   good alone and make different errors.
+
+## Final test evaluation (run once, configuration locked in addendum 3)
+
+| Model | CV AUC | CV F1 | CV F1 at 14.3% | Test AUC | Test F1 | Test F1, tuned threshold |
+|---|---:|---:|---:|---:|---:|---:|
+| B0 word TF-IDF (raw text) | 0.6202 | 0.3611 | 0.2682 | 0.6214 | 0.2904 | 0.2672 |
+| B1 word TF-IDF (normalized) | 0.6040 | 0.3490 | 0.2575 | 0.6257 | 0.2943 | 0.2746 |
+| LEX word + char + style | 0.6388 | 0.3819 | 0.2888 | 0.6322 | 0.3034 | 0.2718 |
+| E1 MiniLM (general) | 0.6266 | 0.4120 | 0.2930 | 0.6222 | 0.3096 | 0.2928 |
+| E2 Twitter RoBERTa sentiment | 0.7378 | 0.5063 | 0.3752 | 0.7035 | 0.3443 | 0.3239 |
+| E3 BERTweet | 0.7481 | 0.5090 | 0.3793 | 0.6872 | 0.3312 | 0.3415 |
+| E4 Twitter RoBERTa irony | 0.7399 | 0.5164 | 0.3853 | 0.7399 | 0.3745 | 0.3740 |
+| LEX + E3 fusion | 0.7324 | 0.4855 | 0.3762 | 0.6909 | 0.3417 | 0.3280 |
+| P proposed (E2 + E3) | 0.7661 | 0.5361 | 0.4072 | 0.7195 | 0.3732 | 0.3590 |
+| P+ (E2 + E3 + E4) | 0.7718 | 0.5401 | 0.4111 | 0.7426 | 0.3844 | 0.3923 |
+
+- P test F1 0.3732, 95% bootstrap interval 0.3284 to 0.4162. Precision 0.2550, recall 0.6950.
+- P minus B0: +0.0829 (0.0369 to 0.1293). P minus LEX: +0.0696 (0.0219 to 0.1177).
+  P minus E3 alone: +0.0419 (0.0180 to 0.0654).
+
+Predictions from addendum 3:
+1. PARTLY HELD. Lexical models: converted CV F1 within 0.022 of test F1
+   (0.268 vs 0.290, 0.289 vs 0.303). Encoder models: test F1 is 0.03 to 0.05
+   below the converted value because their test AUC dropped (E3 0.748 to
+   0.687, P 0.766 to 0.720). E4 kept its AUC (0.740 both).
+2. HELD. The tuned threshold lost F1 on the test set for 8 of 10 models
+   (-0.001 to -0.032) and gained at most +0.010 for the other two.
+3. HELD. Both bootstrap intervals exclude zero.
