@@ -1,0 +1,4 @@
+Model,CV_pair_accuracy,Test_accuracy,Test_pairs
+LEX,0.6363,0.61,200
+E3,0.6863,0.735,200
+P,0.7047,0.745,200

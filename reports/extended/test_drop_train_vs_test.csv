@@ -1,0 +1,3 @@
+Class,Train_vs_test_AUC_embeddings,Train_vs_test_AUC_length_only
+sarcastic,0.8611,0.6172
+non-sarcastic,0.8602,0.5725

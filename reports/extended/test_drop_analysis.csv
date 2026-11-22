@@ -1,0 +1,14 @@
+,LEX,P
+CV_TPR,0.3945,0.6478
+Test_TPR,0.44,0.695
+CV_FPR,0.2242,0.2563
+Test_FPR,0.2433,0.3383
+CV_AUC,0.6387,0.7661
+Test_AUC,0.6322,0.7195
+Test_AUC_within_length_quartiles,0.6482,0.7005
+Score_length_corr_train,-0.0492,0.0118
+Score_length_corr_test,-0.0462,0.0346
+Mean_score_sarcastic_train,0.4697,0.5724
+Mean_score_sarcastic_test,0.4858,0.5893
+Mean_score_non_sarcastic_train,0.3812,0.3792
+Mean_score_non_sarcastic_test,0.3958,0.4298
