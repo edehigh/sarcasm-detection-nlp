@@ -70,3 +70,22 @@ Each added component removed in turn, on cross-validation and on the test set.
 
 Results from the list above are CONFIRMATORY. Anything added later is
 EXPLORATORY and is marked as such.
+
+## Addendum 1 (locked before round 3; EXPLORATORY origin, tested as stated)
+
+- H8 shift-aware threshold. The class ratio differs between training and
+  deployment data. A threshold tuned at the training ratio is then wrong.
+  Method: (1) get out-of-fold scores on training data, (2) calibrate them with
+  a sigmoid, (3) estimate the class ratio of the unlabeled target inputs with
+  the EM procedure of Saerens et al. 2002, (4) choose the threshold that
+  maximises F1 on the out-of-fold scores after re-weighting them to the
+  estimated ratio. No target labels are used.
+- Test of H8: in each cross-validation split, resample the held-out fold to
+  sarcasm ratios 0.05, 0.10, 0.143, 0.25, 0.40 (5 random draws each) and
+  compare F1 of: fixed 0.5 threshold, threshold tuned at the training ratio,
+  shift-aware threshold, and an oracle that is told the true ratio.
+- Prediction: shift-aware beats the training-ratio threshold when the target
+  ratio is below 0.25, and matches it at 0.25.
+- Fixed feature configuration for round 3 and for the final model, chosen from
+  round 2 as the planned combination: normalize + word TF-IDF + char(1,4)
+  TF-IDF + style counts, C=1.
