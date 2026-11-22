@@ -56,3 +56,20 @@
 - Decision rules cannot help at the test ratio. Only better ranking can.
 - Lexical features plateau near AUC 0.64. Direction: BROADEN to frozen
   pretrained encoders as feature extractors (no fine-tuning), H9.
+
+## Round 5 (H9, H10; CONFIRMATORY; CV ROC AUC, lexical model = 0.6388)
+- E1 MiniLM (general sentence encoder): 0.6266, -0.0123 (5/15). No gain.
+- E2 Twitter RoBERTa sentiment: 0.7341, +0.0953 (15/15).
+- E3 BERTweet (no task labels): 0.7346, +0.0957 (15/15).
+- E4 Twitter RoBERTa irony: 0.7348, +0.0959 (15/15).
+- H9 SUPPORTED for the three Twitter-pretrained encoders. They tie, so
+  sentiment or irony supervision adds nothing as a frozen feature; pretraining
+  on tweets is what matters.
+- H10 fusion with the lexical model: +0.002 over the encoder alone. REFUTED.
+- CPU time: about 66 s per base-size encoder for all 4,867 tweets.
+
+## Round 6 (EXPLORATORY; regularisation and encoder averaging)
+- Best C lies below the planned grid: E3 C=0.001 0.7481 (+0.0135, 15/15 vs C=0.01).
+- Averaging encoder probabilities helps: E2+E3 0.7661, E2+E3+E4 0.7718
+  (+0.0315 and +0.0372 over E3 C=0.01, both 15/15). The encoders are equally
+  good alone and make different errors.

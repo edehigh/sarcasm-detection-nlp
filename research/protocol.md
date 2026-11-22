@@ -114,3 +114,28 @@ EXPLORATORY and is marked as such.
   Regression at the 0.5 threshold, as in all earlier results. The tuned
   threshold is reported next to it, with the prediction that it gives no gain
   on the test set (within 0.01 F1).
+
+## Addendum 3 (final configuration, locked before the single test evaluation)
+
+- Proposed method P: average of the probabilities of two class-weighted
+  Logistic Regression heads (C=0.003) on standardized mean-pooled embeddings
+  from two frozen Twitter-pretrained encoders, E2 and E3. Text is normalized
+  first. Decision threshold 0.5. P uses no sarcasm or irony labels beyond the
+  task training set.
+- Variant P+: P plus E4 (three encoders). Reported separately because E4 was
+  trained on SemEval-2018 irony labels.
+- Reported next to P on the test set, all fixed now:
+  B0 word TF-IDF on raw text; B1 word TF-IDF normalized;
+  LEX word + char(1,4) + style; E1 C=0.01; E2 C=0.003; E3 C=0.001; E4 C=0.003;
+  LEX + E3 fusion; P; P+.
+- Each is reported at the 0.5 threshold and at a threshold tuned on
+  out-of-fold training predictions.
+- Predictions written before the test run:
+  1. Test F1 of each model is close to its cross-validation F1 converted to
+     the 14.3% class ratio: B0 0.268, LEX 0.289, E3 0.379, P 0.407, P+ 0.411.
+  2. The tuned threshold gives no gain on the test set (within 0.01 F1), even
+     though it gives +0.04 to +0.07 in cross-validation.
+  3. P beats LEX and B0 on the test set; a paired bootstrap interval for the
+     F1 difference excludes zero.
+- Risk noted: the test data was collected differently from the training data,
+  so prediction 1 can fail if the ranking quality itself changes.

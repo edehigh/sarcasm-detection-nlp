@@ -31,4 +31,4 @@ htmlcov/
 *.tmp
 *.log
 .DS_Store
-Thumbs.db
+Thumbs.dbresearch/cache/
