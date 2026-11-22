@@ -139,3 +139,42 @@ EXPLORATORY and is marked as such.
      F1 difference excludes zero.
 - Risk noted: the test data was collected differently from the training data,
   so prediction 1 can fail if the ranking quality itself changes.
+
+## Addendum 4 (six additions, locked before any of them is run)
+
+The method P and all its settings stay as locked in addendum 3. Nothing is
+re-tuned. Scripts live in `research/experiments/`.
+
+- A1 second data set (CONFIRMATORY). SemEval-2018 Task 3 Subtask A, irony
+  detection in tweets: 3,834 training tweets (49.8% ironic), 784 test tweets
+  (39.7% ironic). Same pipeline, same C values, same 15-split protocol, test
+  set evaluated once. Encoder E4 is excluded because it was trained on this
+  data set. Predictions:
+  1. E2 and E3 beat LEX on CV AUC and test F1; E1 does not beat LEX.
+  2. P (E2 + E3) beats E2 and E3 alone on CV AUC.
+  3. VADER features give no reliable gain over B1 (fewer than 12 of 15 splits).
+  4. CV F1 converted to the test class share lies within 0.03 of test F1 for
+     B0 and LEX.
+  5. Threshold tuning changes test F1 by less than 0.01.
+- A2 results by sarcasm type (EXPLORATORY, training data only). Recall of LEX
+  and P for each of the six annotated types, from cross-validation held-out
+  predictions. No prediction.
+- A3 why encoder ranking drops on the test set (EXPLORATORY, POST-HOC, uses
+  test labels). Checks: (a) TPR and FPR of P in CV and on test; (b) how well a
+  classifier separates training from test tweets, per class; (c) relation
+  between tweet length and P's score in training and test data. This cannot
+  change any reported result.
+- A4 fine-tuned reference (CONFIRMATORY recipe, fixed now). BERTweet with a
+  classification head, fine-tuned end to end: 4 epochs, batch size 16,
+  learning rate 2e-5, linear warm-up 10%, maximum length 128, class-weighted
+  loss, seeds 42, 43, 44, no model selection, final-epoch weights. Reported:
+  test F1 and AUC per seed, wall time, device. Purpose: show what the frozen
+  method gives up. Prediction: mean test F1 within 0.05 of P, at more than 10
+  times the compute.
+- A5 learning curve (EXPLORATORY). CV AUC of LEX, E3 and P when the training
+  part of each split is cut to 10%, 25%, 50%, 75% and 100%.
+- A6 Subtask C (CONFIRMATORY). For a pair (sarcastic text, rephrase), choose
+  the text with the higher P probability. Model trained on Subtask A training
+  tweets only, no rephrases. Reported: accuracy on held-out training pairs in
+  cross-validation and on the official Subtask C test set (200 pairs), once.
+  Also LEX for comparison. Prediction: P above LEX, both above 0.5.
