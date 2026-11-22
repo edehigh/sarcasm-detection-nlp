@@ -1,0 +1,72 @@
+# Research protocol (locked before any experiment on this branch)
+
+## Question
+
+Can a lightweight model (CPU only, scikit-learn and NLTK, under one hour)
+detect intended sarcasm on iSarcasmEval English Subtask A better than a
+class-weighted TF-IDF Logistic Regression, and why?
+
+## Starting point (branch `fix/reproducibility`)
+
+- Reference baseline B0: class-weighted Logistic Regression on word TF-IDF.
+  Cross-validation F1 (sarcastic class) 0.3611. Test F1 0.2904.
+- Earlier proposed features (localized VADER + 4 linguistic counts) on the
+  same classifier: test F1 0.3231, no reliable cross-validation gain from the
+  localized VADER part.
+
+## Observations made before locking (labels of the test set not used)
+
+- The training file holds a `rephrase` column: for each of the 867 sarcastic
+  tweets, the author wrote a non-sarcastic version of the same message.
+- Test inputs contain no URLs, no @mentions and no hashtags. Training inputs
+  do (URLs 7.8%, mentions 16.2%, hashtags 11.0% of tweets).
+
+## Evaluation rules
+
+- Selection metric: F1 of the sarcastic class.
+- Selection data: repeated stratified 5-fold cross-validation on the training
+  set, 3 repeats, 15 splits, `random_state=42` (same splits as notebook 05).
+- A change is "supported" when the mean F1 gain over its comparison is
+  positive and it wins in at least 12 of the 15 splits.
+- Anything fitted from data (vocabulary, lexicons, scalers, thresholds,
+  rephrase examples) is fitted inside the training part of each split only.
+  Rephrases of held-out tweets are never used for training.
+- The official test set is not used for any choice. The final configuration
+  is fixed from cross-validation, then evaluated on the test set once,
+  together with B0 and the planned ablations.
+- All runs: CPU, deterministic seeds, same classifier settings as
+  `src/models.py`.
+
+## Hypotheses
+
+- H1 format alignment. Replacing URLs and @mentions with placeholder removal
+  and dropping the `#` sign makes training text look like test text. It should
+  not hurt cross-validation F1, and it removes cues that do not exist at test
+  time. Decided a priori; cross-validation only checks for harm.
+- H2 character n-grams. Sarcasm on Twitter is carried by spelling and
+  punctuation style (elongation, capitals, emoji, quotes). Character n-gram
+  TF-IDF should beat word TF-IDF alone.
+- H3 rephrase hard negatives. Adding each author's literal rephrase as a
+  non-sarcastic training example gives pairs with the same topic and opposite
+  label. The classifier should then rely less on topic words and more on
+  sarcasm markers. Prediction: higher F1, mostly through higher precision.
+- H4 paired contrast lexicon. Words that authors drop or add when rewriting a
+  sarcastic tweet literally mark sarcasm. A lexicon of paired log-odds scores
+  built from (tweet, rephrase) pairs, summed per tweet, should add signal
+  beyond TF-IDF.
+- H5 style features. Scaled counts of capitals, elongated words, emoji,
+  quotes, ellipses, interjections and punctuation runs should add a small
+  consistent gain, as the 4 linguistic counts did.
+- H6 threshold selection. Choosing the decision threshold from out-of-fold
+  training predictions should beat the fixed 0.5 threshold.
+- H7 NB-SVM style log-count-ratio scaling (Wang and Manning 2012) should beat
+  plain TF-IDF for these short texts.
+
+## Planned ablations for the final model
+
+Each added component removed in turn, on cross-validation and on the test set.
+
+## Labels
+
+Results from the list above are CONFIRMATORY. Anything added later is
+EXPLORATORY and is marked as such.
