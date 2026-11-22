@@ -1,24 +1,24 @@
 EXPERIMENTAL FINDINGS
 
 1. BEST-PERFORMING MODEL
-Linear SVM achieved the highest sarcastic-class F1-score (0.2310)
-and recall (0.2200) among the eight evaluated models.
+Linear SVM achieved a sarcastic-class F1-score of 0.2310
+and a recall of 0.2200, the highest among the eight evaluated models.
 
 2. PROPOSED MODEL
 The full proposed model achieved a sarcastic-class F1-score of
-0.0822, compared with 0.0660 for TF-IDF + Logistic Regression.
+0.0818, compared with 0.0660 for TF-IDF + Logistic Regression.
 However, it correctly identified only 9 of 200 sarcastic tweets.
 
 3. ABLATION STUDY
 The linguistic-only ablation achieved F1 = 0.0826.
-The localized-VADER-only ablation achieved F1 = 0.0566.
-The full proposed model achieved F1 = 0.0822.
+The localized-VADER-only ablation achieved F1 = 0.0657.
+The full proposed model achieved F1 = 0.0818.
 These results do not demonstrate an additional benefit from
 localized VADER features in the tested configuration.
 
 4. PRECISION-RECALL TRADE-OFF
 Linear SVM: precision = 0.2431, recall = 0.2200.
-Proposed model: precision = 0.4737, recall = 0.0450.
+Proposed model: precision = 0.4500, recall = 0.0450.
 Linear SVM detected more sarcastic tweets but produced more
 false positives.
 
@@ -31,8 +31,8 @@ Both models correctly detected 7 sarcastic tweets.
 
 6. FALSE POSITIVES
 Linear SVM produced 137 false positives.
-The proposed model produced 10 false positives.
-Eight false positives were shared by both models.
+The proposed model produced 11 false positives.
+8 false positives were shared by both models.
 
 7. LIMITATIONS
 Both models struggled with sarcasm involving contextual
@@ -40,3 +40,5 @@ knowledge, implied meaning, and situational incongruity.
 The proposed model's low recall limits its effectiveness.
 Observed error patterns are descriptive and do not establish
 the causes of individual predictions.
+All models in this notebook use default class weights. The effect
+of class weighting is examined in 05_class_weight_experiment.ipynb.
