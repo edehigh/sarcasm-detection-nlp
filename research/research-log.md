@@ -2,7 +2,7 @@
 
 ## 2026-11-21 setup
 - Branch `research/improved-method` from `fix/reproducibility`.
-- Protocol locked in commit 736b603 before any run.
+- Protocol committed (85da83f) before any run.
 - Disclosure: before locking I printed mean tweet length by label for the test
   set (sarcastic 119.1, non-sarcastic 82.5 characters; reversed in training).
   This used test labels. To gain nothing from it, a length count stays in the
