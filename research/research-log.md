@@ -1,6 +1,6 @@
 # Research log
 
-## 2026-11-21 bootstrap
+## 2026-11-21 setup
 - Branch `research/improved-method` from `fix/reproducibility`.
 - Protocol locked in commit 736b603 before any run.
 - Disclosure: before locking I printed mean tweet length by label for the test
@@ -8,33 +8,33 @@
   This used test labels. To gain nothing from it, a length count stays in the
   style feature set, where the reversal can only hurt the test score.
 
-## Round 1 (CONFIRMATORY, one hypothesis at a time vs B0, CV F1)
+## Round 1 (confirmatory, one hypothesis at a time vs B0, CV F1)
 - H1 normalize: -0.0121 (2/15). Kept anyway, as decided a priori: mentions,
   URLs and hashtags do not exist in test inputs.
 - H2 char n-grams: +0.0097 (10/15) for char(1,4). Not supported alone.
-- H3 rephrase hard negatives: -0.0177 (3/15). REFUTED.
-- H4 paired contrast lexicon: -0.0033 (8/15). REFUTED.
+- H3 rephrase hard negatives: -0.0177 (3/15). refuted.
+- H4 paired contrast lexicon: -0.0033 (8/15). refuted.
 - H5 style counts: +0.0232 (11/15). Just under the 12/15 bar.
-- H6 out-of-fold threshold: +0.0539 (15/15). SUPPORTED. Largest effect.
-- H7 NB-SVM scaling: -0.0771 (0/15). REFUTED.
+- H6 out-of-fold threshold: +0.0539 (15/15). supported. Largest effect.
+- H7 NB-SVM scaling: -0.0771 (0/15). refuted.
 
-## Round 2 (CONFIRMATORY combinations vs normalized baseline B1 = 0.3490)
+## Round 2 (confirmatory combinations vs normalized baseline B1 = 0.3490)
 - char(1,4)+style: +0.0329 (13/15). Supported in combination.
 - B1 + threshold: +0.0660 (15/15).
 - char(1,4)+style+threshold: +0.0787 (15/15), F1 0.4278.
 - Earlier proposal (VADER features) on B1: +0.0053 (8/15). Not supported.
-- C and class weight (EXPLORATORY): differences under 0.01, within noise.
+- C and class weight (exploratory): differences under 0.01, within noise.
 
-## Reflection 1
+## Notes after round 1
 - The decision rule matters several times more than any feature set.
 - Tuned thresholds push recall to 0.75-0.84 at 25% sarcasm. The test set has
   14.3% sarcasm (published by the organisers), so a threshold tuned at the
   training ratio should over-predict sarcasm there.
 - Literature: I2C and JCT saw validation 0.40-0.60 collapse to 0.18-0.25 on
   test. Nobody has analysed this as distribution shift.
-- Direction: DEEPEN on the decision rule. New hypothesis H8 below.
+- Next: look closer at the decision rule. New hypothesis H8 below.
 
-## Round 3 (H8 shift-aware threshold) - REFUTED
+## Round 3 (H8 shift-aware threshold) - refuted
 - EM class-ratio estimates are right on average (0.067, 0.108, 0.154, 0.266,
   0.424 for true 0.05, 0.10, 0.143, 0.25, 0.40) but noisy (sd 0.08-0.10).
 - Shift-aware F1 at ratio 0.143: 0.2668, below the training-ratio threshold
@@ -46,29 +46,29 @@
   ratio 0.143 this gives F1 0.268. Measured test F1 was 0.2904. So the drop
   from 0.3611 (CV) to 0.2904 (test) is explained by the class ratio alone.
 
-## Round 4 (ratio-free view, ROC AUC, EXPLORATORY metric)
+## Round 4 (ratio-free view, ROC AUC, exploratory metric)
 - B1 0.6040; +style +0.0259 (15/15); +char(1,4) +0.0156 (13/15);
   word+char+style 0.6388, +0.0348 (15/15); adding VADER +0.0010 more.
 - Rephrase negatives -0.0075 (3/15); pair lexicon +0.0030 (9/15).
 - Ranking quality is the limit: AUC 0.64 caps F1 near 0.29 at ratio 0.143.
 
-## Reflection 2
+## Notes after round 2
 - Decision rules cannot help at the test ratio. Only better ranking can.
-- Lexical features plateau near AUC 0.64. Direction: BROADEN to frozen
+- Lexical features plateau near AUC 0.64. Next: try frozen
   pretrained encoders as feature extractors (no fine-tuning), H9.
 
-## Round 5 (H9, H10; CONFIRMATORY; CV ROC AUC, lexical model = 0.6388)
+## Round 5 (H9, H10; confirmatory; CV ROC AUC, lexical model = 0.6388)
 - E1 MiniLM (general sentence encoder): 0.6266, -0.0123 (5/15). No gain.
 - E2 Twitter RoBERTa sentiment: 0.7341, +0.0953 (15/15).
 - E3 BERTweet (no task labels): 0.7346, +0.0957 (15/15).
 - E4 Twitter RoBERTa irony: 0.7348, +0.0959 (15/15).
-- H9 SUPPORTED for the three Twitter-pretrained encoders. They tie, so
+- H9 supported for the three Twitter-pretrained encoders. They tie, so
   sentiment or irony supervision adds nothing as a frozen feature; pretraining
   on tweets is what matters.
-- H10 fusion with the lexical model: +0.002 over the encoder alone. REFUTED.
+- H10 fusion with the lexical model: +0.002 over the encoder alone. refuted.
 - CPU time: about 66 s per base-size encoder for all 4,867 tweets.
 
-## Round 6 (EXPLORATORY; regularisation and encoder averaging)
+## Round 6 (exploratory; regularisation and encoder averaging)
 - Best C lies below the planned grid: E3 C=0.001 0.7481 (+0.0135, 15/15 vs C=0.01).
 - Averaging encoder probabilities helps: E2+E3 0.7661, E2+E3+E4 0.7718
   (+0.0315 and +0.0372 over E3 C=0.01, both 15/15). The encoders are equally
@@ -104,7 +104,7 @@ Predictions from addendum 3:
 
 ## Six additions (protocol addendum 4)
 
-### A1 second data set: SemEval-2018 Task 3 Subtask A, irony (CONFIRMATORY)
+### A1 second data set: SemEval-2018 Task 3 Subtask A, irony (confirmatory)
 Train 3,834 (49.8% ironic), test 784 (39.7% ironic). No re-tuning.
 
 | Model | CV AUC | CV F1 | CV F1 at test share | Test AUC | Test F1 | Test F1, tuned threshold |
@@ -139,7 +139,7 @@ Predictions:
 Note: E3 and E2 were pretrained on large tweet collections that may contain
 the test tweets as unlabeled text.
 
-### A2 results by sarcasm type (EXPLORATORY, CV held-out predictions)
+### A2 results by sarcasm type (exploratory, CV held-out predictions)
 | Type | Tweets | LEX recall | P recall |
 |---|---:|---:|---:|
 | all sarcastic | 867 | 0.3945 | 0.6478 |
@@ -154,7 +154,7 @@ False positive rate: LEX 0.2242, P 0.2563. P gains on every type. Rhetorical
 questions are easiest for both. Satire, understatement and overstatement stay
 hard, with few examples (10 to 40).
 
-### A3 why encoder ranking drops on the test set (POST-HOC, uses test labels)
+### A3 why encoder ranking drops on the test set (post-hoc, uses test labels)
 - P: TPR 0.6478 (CV) to 0.6950 (test); FPR 0.2563 to 0.3383. The drop comes
   from non-sarcastic test tweets that look sarcastic to the model, not from
   missed sarcasm. Mean score of non-sarcastic tweets: 0.3792 to 0.4298.
@@ -170,7 +170,7 @@ hard, with few examples (10 to 40).
 - Best possible threshold on the test set (oracle): P 0.3973 at 0.65, against
   0.3732 at 0.5.
 
-### A4 fine-tuned BERTweet reference (CONFIRMATORY recipe)
+### A4 fine-tuned BERTweet reference (confirmatory recipe)
 | Seed | Test F1 | Precision | Recall | Test AUC | Train time |
 |---|---:|---:|---:|---:|---:|
 | 42 | 0.4306 | 0.3298 | 0.6200 | 0.7338 | 112 s |
@@ -182,7 +182,7 @@ Prediction FAILED on both parts: the gap to P is 0.0707 F1 (predicted under
 0.05), and the cost on a laptop GPU is about 2 minutes, not 10 times more.
 CPU-only training time was not measured.
 
-### A5 learning curve (EXPLORATORY, CV ROC AUC)
+### A5 learning curve (exploratory, CV ROC AUC)
 | Training tweets | LEX | E3 | P |
 |---:|---:|---:|---:|
 | 277 | 0.5773 | 0.6506 | 0.6837 |
@@ -194,7 +194,7 @@ CPU-only training time was not measured.
 P beats LEX in 15 of 15 splits at every size. P with 277 tweets (0.6837) is
 above LEX with all 2,773 (0.6388).
 
-### A6 Subtask C: pick the sarcastic text of a pair (CONFIRMATORY)
+### A6 Subtask C: pick the sarcastic text of a pair (confirmatory)
 | Model | CV pair accuracy | Test accuracy (200 pairs) |
 |---|---:|---:|
 | LEX | 0.6363 | 0.610 |
@@ -205,7 +205,7 @@ Prediction HELD. Models were trained on Subtask A tweets only, never on
 pairs. Published (Abu Farha et al. 2022, Table 9): top 0.870, organisers' BERT
 baseline 0.765, organisers' SVM baseline 0.495, median of 16 teams 0.7425.
 
-## Reflection 3
+## Notes after round 3
 - The frozen method transfers to a second data set and a second subtask
   without re-tuning.
 - Fine-tuning BERTweet is clearly better on Subtask A (0.4439 vs 0.3732) and
@@ -215,14 +215,14 @@ baseline 0.765, organisers' SVM baseline 0.495, median of 16 teams 0.7425.
 - The iSarcasmEval test set differs from its training set in both classes, and
   tweet length alone carries label information only in the test set.
 
-## 2026-11-23 — Addendum 5: checks owed to the submitted proposal
+## 2026-11-23 Addendum 5: checks owed to the submitted proposal
 
 Read the group's proposal for the first time. It frames the work as a question
 ("investigates whether"), so a mixed answer fits it. Ran notebook 07.
 
-- C1 CONFIRMED. Localized VADER beats whole-text VADER in 5 of 15 splits
+- C1 confirmed. Localized VADER beats whole-text VADER in 5 of 15 splits
   (mean -0.0090). Class-weighted test F1: whole-text 0.3199, localized 0.3156.
-- C2 CONFIRMED. Localized - whole-text on test: -0.0043 [-0.0252, +0.0160].
+- C2 confirmed. Localized - whole-text on test: -0.0043 [-0.0252, +0.0160].
   Not predicted: Proposed - TF-IDF is +0.0327 [+0.0086, +0.0572], so the test
   gain is not chance on this test set.
 - C3 (exploratory). Single-feature AUC: sentiment range 0.5249 train, 0.7061

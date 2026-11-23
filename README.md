@@ -326,9 +326,9 @@ Run the notebooks in numerical order, from the `notebooks/` directory:
 | `06_frozen_encoder_experiment.ipynb` | Optional. Test frozen Twitter encoders, threshold tuning and the effect of the class share. Needs `torch` and `transformers` | `reports/frozen_encoders/`, 1 figure |
 | `07_proposal_checks.ipynb` | Compare localized with whole-text sentiment under class weighting, bootstrap the test differences, and analyse the errors | `reports/proposal_checks/` |
 
-**Order matters for one step:** notebook 03 reads `reports/validation/validation_metrics.csv`, which notebook 02 writes.
+Order matters for one step: notebook 03 reads `reports/validation/validation_metrics.csv`, which notebook 02 writes.
 
-**Working directory:** the notebooks expect to be executed from the `notebooks/` directory, because project paths are resolved relative to the notebook working directory. If a notebook reports that it cannot import `src`, confirm that its working directory is `notebooks/`.
+Working directory: the notebooks expect to be executed from the `notebooks/` directory, because project paths are resolved relative to the notebook working directory. If a notebook reports that it cannot import `src`, confirm that its working directory is `notebooks/`.
 
 Every number in the `reports/` files is computed by the notebooks. No result is typed in by hand.
 
@@ -468,11 +468,11 @@ The proposal asks whether localized sentiment adds information, and whether it h
 
 The interval comes from a paired bootstrap, which redraws the 1,400 test tweets 10,000 times and recomputes the F1 difference each time.
 
-- **The proposed model beats TF-IDF alone on the test set.** The interval for the gain excludes zero.
-- **Localized sentiment shows no advantage over whole-text sentiment.** The test difference is -0.0043 (interval -0.0252 to +0.0160). In cross-validation, localized VADER is better in 5 of 15 splits.
-- **The test gain from sentiment features reflects a difference between the training and test data.** Used alone, the sentiment range has a ROC AUC of 0.5249 on the training data and 0.7061 on the test data. A value of 0.5 means no better than chance.
-- **Most sarcastic tweets do not contain a visible contradiction.** Only 23.53% of sarcastic training tweets and 29.00% of sarcastic test tweets have both a positive and a negative 4-token chunk. The largest group has positive chunks only (39.56% and 56.00%).
-- **Most missed sarcasm needs knowledge that is not in the tweet.** Of 40 randomly drawn false negatives read by hand, 6 show the contradiction in their words, 11 need general world knowledge, 15 need a specific outside reference, and 8 are other cases. The labels were assigned once and no second annotator checked them.
+- The proposed model beats TF-IDF alone on the test set. The interval for the gain excludes zero.
+- Localized sentiment shows no advantage over whole-text sentiment. The test difference is -0.0043 (interval -0.0252 to +0.0160). In cross-validation, localized VADER is better in 5 of 15 splits.
+- The test gain from sentiment features reflects a difference between the training and test data. Used alone, the sentiment range has a ROC AUC of 0.5249 on the training data and 0.7061 on the test data. A value of 0.5 means no better than chance.
+- Most sarcastic tweets do not contain a visible contradiction. Only 23.53% of sarcastic training tweets and 29.00% of sarcastic test tweets have both a positive and a negative 4-token chunk. The largest group has positive chunks only (39.56% and 56.00%).
+- Most missed sarcasm needs knowledge that is not in the tweet. Of 40 randomly drawn false negatives read by hand, 6 show the contradiction in their words, 11 need general world knowledge, 15 need a specific outside reference, and 8 are other cases. The labels were assigned once and no second annotator checked them.
 
 ## 12. Reproducibility Notes
 
@@ -484,16 +484,16 @@ The interval comes from a paired bootstrap, which redraws the 1,400 test tweets 
 - Results are saved as CSV files and figures by the notebooks, with metrics rounded to four decimals.
 - The notebooks in this repository are saved with their outputs, executed top to bottom from a clean kernel.
 
-**Tested environments.** The notebooks were executed from a clean kernel, with empty `reports/` folders, in two environments:
+Tested environments. The notebooks were executed from a clean kernel, with empty `reports/` folders, in two environments:
 
 | Environment | Outcome |
 |---|---|
 | Python 3.12, versions pinned in `requirements.txt` | All six notebooks run without errors. These are the saved results. |
 | Python 3.9, scikit-learn 1.2.2, NumPy 1.26.4, SciPy 1.10.1, Matplotlib 3.5.3, Pandas 1.5.3, NLTK 3.8.1 | All six notebooks run without errors. Every result file is identical to the saved one, with one exception below. |
 
-**Known version-dependent result.** In notebook 05, one tweet lies almost exactly on the decision boundary of one configuration (class-weighted Logistic Regression with TF-IDF and linguistic features, official test set). The older environment classifies it differently, which changes that configuration's test F1 from 0.2912 to 0.2938. All validation results, all results of notebooks 02 to 04, and the other 31 rows of notebook 05's metrics file are identical in both environments.
+Known version-dependent result. In notebook 05, one tweet lies almost exactly on the decision boundary of one configuration (class-weighted Logistic Regression with TF-IDF and linguistic features, official test set). The older environment classifies it differently, which changes that configuration's test F1 from 0.2912 to 0.2938. All validation results, all results of notebooks 02 to 04, and the other 31 rows of notebook 05's metrics file are identical in both environments.
 
-**Notebook 07 in the older environment.** The same boundary tweet changes the "+ Linguistic" test row in the same way (0.2912 to 0.2938). Three cross-validation gains differ by at most 0.0004. No interval changes side with respect to zero, and all error-analysis files are identical.
+Notebook 07 in the older environment. The same boundary tweet changes the "+ Linguistic" test row in the same way (0.2912 to 0.2938). Three cross-validation gains differ by at most 0.0004. No interval changes side with respect to zero, and all error-analysis files are identical.
 
 ## 13. Saved Results
 
