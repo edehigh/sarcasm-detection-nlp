@@ -214,3 +214,21 @@ baseline 0.765, organisers' SVM baseline 0.495, median of 16 teams 0.7425.
 - Threshold tuning helps when positives are common and hurts when rare.
 - The iSarcasmEval test set differs from its training set in both classes, and
   tweet length alone carries label information only in the test set.
+
+## 2026-11-23 — Addendum 5: checks owed to the submitted proposal
+
+Read the group's proposal for the first time. It frames the work as a question
+("investigates whether"), so a mixed answer fits it. Ran notebook 07.
+
+- C1 CONFIRMED. Localized VADER beats whole-text VADER in 5 of 15 splits
+  (mean -0.0090). Class-weighted test F1: whole-text 0.3199, localized 0.3156.
+- C2 CONFIRMED. Localized - whole-text on test: -0.0043 [-0.0252, +0.0160].
+  Not predicted: Proposed - TF-IDF is +0.0327 [+0.0086, +0.0572], so the test
+  gain is not chance on this test set.
+- C3 (exploratory). Single-feature AUC: sentiment range 0.5249 train, 0.7061
+  test; whole-text compound 0.5239 train, 0.7128 test. Same pattern as tweet
+  length in A3 (0.4919 train, 0.6908 test). The test set rewards sentiment and
+  length cues that carry no signal in training data. Hand reading of 40 false
+  negatives: 6 visible in words, 11 world knowledge, 15 outside context, 8 other.
+- Older environment (Python 3.9, scikit-learn 1.2.2): same conclusions; the
+  known boundary tweet moves "+ Linguistic" from 0.2912 to 0.2938.

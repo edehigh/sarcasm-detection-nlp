@@ -1,0 +1,7 @@
+Feature_Set,Compared_With,Mean_F1,Mean_Gain,Std_Gain,Splits_Better,Splits
++ Whole-text VADER,TF-IDF,0.3685,0.0074,0.0143,10,15
++ Localized VADER,TF-IDF,0.3595,-0.0016,0.0205,6,15
++ Linguistic,TF-IDF,0.3755,0.0144,0.0117,14,15
+Proposed,TF-IDF,0.3765,0.0154,0.0221,12,15
++ Localized VADER,+ Whole-text VADER,0.3595,-0.0090,0.0220,5,15
+Proposed,+ Whole-text VADER,0.3765,0.0080,0.0239,10,15

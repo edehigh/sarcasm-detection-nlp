@@ -62,6 +62,8 @@ The official test data is not used for model training, model selection, or hyper
 ```text
 sarcasm-detection-nlp/
 ├── data/
+│   ├── annotations/
+│   │   └── false_negative_reading.csv
 │   └── raw/
 │       ├── train.En.csv
 │       └── task_A_En_test.csv
@@ -72,7 +74,8 @@ sarcasm-detection-nlp/
 │   ├── 03_test_evaluation.ipynb
 │   ├── 04_sliding_window_experiment.ipynb
 │   ├── 05_class_weight_experiment.ipynb
-│   └── 06_frozen_encoder_experiment.ipynb
+│   ├── 06_frozen_encoder_experiment.ipynb
+│   └── 07_proposal_checks.ipynb
 ├── src/
 │   ├── __init__.py
 │   ├── data_loader.py
@@ -321,6 +324,7 @@ Run the notebooks in numerical order, from the `notebooks/` directory:
 | `04_sliding_window_experiment.ipynb` | Compare non-overlapping and sliding-window segmentation | `reports/sliding_window/`, 1 figure |
 | `05_class_weight_experiment.ipynb` | Measure the effect of class weighting, with cross-validation and a comparison with published results | `reports/class_weighting/`, 1 figure |
 | `06_frozen_encoder_experiment.ipynb` | Optional. Test frozen Twitter encoders, threshold tuning and the effect of the class share. Needs `torch` and `transformers` | `reports/frozen_encoders/`, 1 figure |
+| `07_proposal_checks.ipynb` | Compare localized with whole-text sentiment under class weighting, bootstrap the test differences, and analyse the errors | `reports/proposal_checks/` |
 
 **Order matters for one step:** notebook 03 reads `reports/validation/validation_metrics.csv`, which notebook 02 writes.
 
@@ -377,7 +381,7 @@ With default class weights, Logistic Regression almost never predicts "sarcastic
 - Class weighting has a much larger effect than any of the added features.
 - The model selected on the validation split reaches a test F1 of 0.2912.
 - The proposed feature set has the highest test score (0.3231), but validation did not select it, so we do not present it as our result.
-- In repeated cross-validation on the training data, linguistic features give a small, consistent gain (+0.0144 on average, better in 14 of 15 splits). Localized VADER features give none (-0.0016 on average). On the test set, localized VADER features appear to help by about 0.03. The evidence about them is therefore mixed.
+- In repeated cross-validation on the training data, linguistic features give a small, consistent gain (+0.0144 on average, better in 14 of 15 splits). Localized VADER features give none (-0.0016 on average). On the test set, localized VADER features appear to help by about 0.03. Notebook 07 explains this difference (section 11.6).
 
 ### 11.3 Comparison with published results
 
@@ -450,6 +454,26 @@ python a4_finetune_reference.py  # fine-tunes a model; a GPU is recommended
 
 The extra data files come from the public repositories `Cyvhee/SemEval2018-Task3` and `iabufarha/iSarcasmEval` on GitHub. They are not stored in this repository.
 
+### 11.6 Checks promised in the proposal (notebook 07)
+
+The proposal asks whether localized sentiment adds information, and whether it has an advantage over whole-text sentiment. All models below are class-weighted Logistic Regression on the official test set.
+
+| Feature set | Sarcastic F1 | Gain over TF-IDF | 95% bootstrap interval |
+|---|---:|---:|---|
+| TF-IDF | 0.2904 | | |
+| + Whole-text VADER (proposal baseline 5) | 0.3199 | +0.0295 | +0.0080 to +0.0525 |
+| + Localized VADER | 0.3156 | +0.0252 | +0.0064 to +0.0460 |
+| + Linguistic | 0.2912 | +0.0008 | -0.0153 to +0.0173 |
+| Proposed | 0.3231 | +0.0327 | +0.0086 to +0.0572 |
+
+The interval comes from a paired bootstrap, which redraws the 1,400 test tweets 10,000 times and recomputes the F1 difference each time.
+
+- **The proposed model beats TF-IDF alone on the test set.** The interval for the gain excludes zero.
+- **Localized sentiment shows no advantage over whole-text sentiment.** The test difference is -0.0043 (interval -0.0252 to +0.0160). In cross-validation, localized VADER is better in 5 of 15 splits.
+- **The test gain from sentiment features reflects a difference between the training and test data.** Used alone, the sentiment range has a ROC AUC of 0.5249 on the training data and 0.7061 on the test data. A value of 0.5 means no better than chance.
+- **Most sarcastic tweets do not contain a visible contradiction.** Only 23.53% of sarcastic training tweets and 29.00% of sarcastic test tweets have both a positive and a negative 4-token chunk. The largest group has positive chunks only (39.56% and 56.00%).
+- **Most missed sarcasm needs knowledge that is not in the tweet.** Of 40 randomly drawn false negatives read by hand, 6 show the contradiction in their words, 11 need general world knowledge, 15 need a specific outside reference, and 8 are other cases. The labels were assigned once and no second annotator checked them.
+
 ## 12. Reproducibility Notes
 
 - Training/validation split uses `random_state=42`. Classifiers use `random_state=42`.
@@ -469,6 +493,8 @@ The extra data files come from the public repositories `Cyvhee/SemEval2018-Task3
 
 **Known version-dependent result.** In notebook 05, one tweet lies almost exactly on the decision boundary of one configuration (class-weighted Logistic Regression with TF-IDF and linguistic features, official test set). The older environment classifies it differently, which changes that configuration's test F1 from 0.2912 to 0.2938. All validation results, all results of notebooks 02 to 04, and the other 31 rows of notebook 05's metrics file are identical in both environments.
 
+**Notebook 07 in the older environment.** The same boundary tweet changes the "+ Linguistic" test row in the same way (0.2912 to 0.2938). Three cross-validation gains differ by at most 0.0004. No interval changes side with respect to zero, and all error-analysis files are identical.
+
 ## 13. Saved Results
 
 Experimental outputs are organized under `reports/`.
@@ -477,6 +503,7 @@ Experimental outputs are organized under `reports/`.
 - `reports/test_evaluation/`: Official test metrics, comparisons, findings, and error analysis.
 - `reports/sliding_window/`: Sliding-window metrics and segmentation comparisons.
 - `reports/class_weighting/`: Class-weighting metrics and the cross-validation summary.
+- `reports/proposal_checks/`: Whole-text against localized sentiment, bootstrap intervals, and the error analysis of the class-weighted proposed model.
 - `reports/figures/`: Confusion matrices, sentiment visualizations, and comparison charts.
 
 These files allow us to inspect the results without rerunning every experiment.
@@ -486,6 +513,7 @@ These files allow us to inspect the results without rerunning every experiment.
 - Sarcasm that depends on context, world knowledge, or the author's intent cannot be recovered from word and sentiment features alone.
 - The localized sentiment range grows with tweet length (correlation 0.44 in notebook 01). The models do not correct for this.
 - Classifier hyperparameters other than class weighting are not tuned.
+- The error analysis in notebook 07 uses the test labels and one reader, so it explains the results and does not prove a cause.
 - Differences between feature sets are small compared with the variation between data splits (notebook 05), so they should be read with caution.
 
 ## 15. References

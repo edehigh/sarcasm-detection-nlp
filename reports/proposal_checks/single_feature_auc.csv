@@ -1,0 +1,5 @@
+Feature,Training_AUC,Test_AUC
+Localized: sentiment range,0.5249,0.7061
+Localized: polarity contrast,0.5092,0.5775
+Whole-text: positive share,0.5267,0.6721
+Whole-text: compound score,0.5239,0.7128
