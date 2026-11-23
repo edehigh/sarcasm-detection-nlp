@@ -178,3 +178,41 @@ re-tuned. Scripts live in `research/experiments/`.
   tweets only, no rephrases. Reported: accuracy on held-out training pairs in
   cross-validation and on the official Subtask C test set (200 pairs), once.
   Also LEX for comparison. Prediction: P above LEX, both above 0.5.
+
+## Addendum 5 (checks owed to the submitted proposal, locked before any is run)
+
+The group's submitted proposal was read on 2026-11-23. It promises three things
+that the repository does not yet contain. They are run in
+`notebooks/07_proposal_checks.ipynb`, with `scikit-learn` and `nltk` only.
+No model or setting is re-tuned.
+
+- C1 whole-text against localized sentiment, with class weighting
+  (CONFIRMATORY). The proposal's baseline 5 exists "to investigate whether
+  localized sentiment incongruity offers an advantage over general sentiment
+  information". Notebook 05 has no class-weighted whole-text VADER row.
+  Added: class-weighted Logistic Regression on TF-IDF + whole-text VADER,
+  same validation split, same 15 cross-validation splits, test set once.
+  Prediction: localized VADER beats whole-text VADER in fewer than 12 of the
+  15 splits.
+- C2 paired bootstrap on the test set (POST-HOC, 10,000 resamples, seed 42)
+  for the class-weighted Logistic Regression rows that notebook 05 already
+  reports: Proposed - TF-IDF, + Localized VADER - TF-IDF,
+  + Linguistic - TF-IDF, + Localized VADER - + Whole-text VADER.
+  This changes no reported score. Prediction: the interval for
+  localized - whole-text includes zero.
+- C3 error analysis of the class-weighted proposed model on the test set
+  (EXPLORATORY, POST-HOC, uses test labels). The proposal promises to "look
+  at cases where the model makes mistakes, especially when sarcasm depends on
+  context or culture".
+  (a) ROC AUC of each localized sentiment feature used alone, on training and
+      test data.
+  (b) Every tweet is put in one of four groups by what VADER sees in its
+      4-token chunks: no sentiment, positive only, negative only, both.
+      Reported per group: share of sarcastic tweets, recall, false positive
+      rate.
+  (c) 40 false negatives drawn at random (seed 42) are read by hand and put in
+      one of four groups: contradiction visible in the words; positive wording
+      about a bad situation that needs world knowledge; needs outside context
+      such as a person, an event or a cultural reference; other or unclear.
+      Limitation: the labels are assigned once, with no second annotator.
+      The labels are saved next to the tweets so that they can be checked.
