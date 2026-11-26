@@ -1,0 +1,4 @@
+Class,Train_mean,Test_mean
+sarcastic,95.3472,118.84
+non-sarcastic,100.0819,82.3533
+AUC of length alone,0.4919,0.6908

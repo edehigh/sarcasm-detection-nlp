@@ -1,0 +1,7 @@
+Comparison,Mean_AUC_gain,Better_in_15
+E2 Twitter RoBERTa sentiment minus LEX word + char + style,0.0697,15
+E3 BERTweet minus LEX word + char + style,0.0759,15
+E1 MiniLM (general) minus LEX word + char + style,-0.0116,6
+P proposed (E2 + E3) minus E2 Twitter RoBERTa sentiment,0.0246,15
+P proposed (E2 + E3) minus E3 BERTweet,0.0183,15
+B1 + VADER features minus B1 word TF-IDF (normalized),-0.0002,8

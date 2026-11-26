@@ -1,0 +1,26 @@
+{
+ "42": {
+  "device": "mps",
+  "train_seconds": 112.3,
+  "test_f1": 0.4305555555555556,
+  "test_precision": 0.32978723404255317,
+  "test_recall": 0.62,
+  "test_auc": 0.7338083333333335
+ },
+ "43": {
+  "device": "mps",
+  "train_seconds": 137.0,
+  "test_f1": 0.4490566037735849,
+  "test_precision": 0.3606060606060606,
+  "test_recall": 0.595,
+  "test_auc": 0.7336625000000001
+ },
+ "44": {
+  "device": "mps",
+  "train_seconds": 127.2,
+  "test_f1": 0.4522058823529412,
+  "test_precision": 0.35755813953488375,
+  "test_recall": 0.615,
+  "test_auc": 0.7469791666666666
+ }
+}

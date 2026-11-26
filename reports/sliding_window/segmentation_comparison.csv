@@ -1,5 +1,5 @@
-Dataset,Segmentation,Accuracy,Precision,Recall,Sarcastic F1,Macro F1
+Dataset,Segmentation,Accuracy,Precision,Recall,F1_sarcastic,Macro_F1
 Validation,Non-overlapping,0.7536,0.7143,0.0287,0.0552,0.4568
-Validation,Sliding-window,0.7536023054755043,0.6363636363636364,0.040229885057471264,0.07567567567567568,0.4667655186358428
-Official Test,Non-overlapping,0.8564,0.4737,0.045,0.0822,0.5022
-Official Test,Sliding-window,0.8571428571428571,0.5,0.045,0.08256880733944955,0.5025547367448603
+Validation,Sliding-window,0.7550,0.7000,0.0402,0.0761,0.4674
+Official Test,Non-overlapping,0.8557,0.4500,0.0450,0.0818,0.5018
+Official Test,Sliding-window,0.8557,0.4500,0.0450,0.0818,0.5018

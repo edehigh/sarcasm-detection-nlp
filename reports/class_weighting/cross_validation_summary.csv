@@ -1,0 +1,5 @@
+Feature_Set,Mean_F1,Std_F1,Mean_Gain_vs_TFIDF,Std_Gain,Splits_Better,Splits
+TF-IDF,0.3611,0.0272,+0.0000,0.0000,0,15
++ Localized VADER,0.3595,0.0278,-0.0016,0.0205,6,15
++ Linguistic,0.3755,0.0302,+0.0144,0.0117,14,15
+Proposed,0.3765,0.0301,+0.0154,0.0221,12,15

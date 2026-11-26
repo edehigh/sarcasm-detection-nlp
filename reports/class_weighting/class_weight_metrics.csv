@@ -1,0 +1,33 @@
+Dataset,Model,Accuracy,Precision,Recall,F1_sarcastic,Macro_F1
+Validation,LR default | TF-IDF,0.7550,1.0000,0.0230,0.0449,0.4522
+Validation,LR default | + Localized VADER,0.7565,1.0000,0.0287,0.0559,0.4580
+Validation,LR default | + Linguistic,0.7507,0.5455,0.0345,0.0649,0.4605
+Validation,LR default | Proposed,0.7536,0.7143,0.0287,0.0552,0.4568
+Validation,LR balanced | TF-IDF,0.6585,0.3316,0.3563,0.3435,0.5564
+Validation,LR balanced | + Localized VADER,0.6427,0.3053,0.3333,0.3187,0.5382
+Validation,LR balanced | + Linguistic,0.6801,0.3667,0.3793,0.3729,0.5791
+Validation,LR balanced | Proposed,0.6628,0.3352,0.3506,0.3427,0.5580
+Validation,SVM default | TF-IDF,0.7262,0.3824,0.1494,0.2149,0.5245
+Validation,SVM default | + Localized VADER,0.7320,0.4118,0.1609,0.2314,0.5346
+Validation,SVM default | + Linguistic,0.7248,0.3803,0.1552,0.2204,0.5267
+Validation,SVM default | Proposed,0.7277,0.3881,0.1494,0.2158,0.5255
+Validation,SVM balanced | TF-IDF,0.6816,0.3484,0.3103,0.3283,0.5598
+Validation,SVM balanced | + Localized VADER,0.6772,0.3377,0.2989,0.3171,0.5529
+Validation,SVM balanced | + Linguistic,0.6729,0.3268,0.2874,0.3058,0.5459
+Validation,SVM balanced | Proposed,0.6758,0.3396,0.3103,0.3243,0.5555
+Official Test,LR default | TF-IDF,0.8586,0.5833,0.0350,0.0660,0.4948
+Official Test,LR default | + Localized VADER,0.8579,0.5385,0.0350,0.0657,0.4944
+Official Test,LR default | + Linguistic,0.8571,0.5000,0.0450,0.0826,0.5026
+Official Test,LR default | Proposed,0.8557,0.4500,0.0450,0.0818,0.5018
+Official Test,LR balanced | TF-IDF,0.6614,0.2073,0.4850,0.2904,0.5340
+Official Test,LR balanced | + Localized VADER,0.6779,0.2266,0.5200,0.3156,0.5525
+Official Test,LR balanced | + Linguistic,0.6593,0.2072,0.4900,0.2912,0.5335
+Official Test,LR balanced | Proposed,0.6857,0.2333,0.5250,0.3231,0.5592
+Official Test,SVM default | TF-IDF,0.7907,0.2431,0.2200,0.2310,0.5549
+Official Test,SVM default | + Localized VADER,0.7936,0.2514,0.2250,0.2375,0.5590
+Official Test,SVM default | + Linguistic,0.7921,0.2514,0.2300,0.2402,0.5599
+Official Test,SVM default | Proposed,0.7936,0.2541,0.2300,0.2415,0.5610
+Official Test,SVM balanced | TF-IDF,0.6893,0.2084,0.4200,0.2786,0.5403
+Official Test,SVM balanced | + Localized VADER,0.7064,0.2216,0.4200,0.2902,0.5526
+Official Test,SVM balanced | + Linguistic,0.6857,0.2059,0.4200,0.2763,0.5378
+Official Test,SVM balanced | Proposed,0.7043,0.2228,0.4300,0.2935,0.5533

@@ -1,0 +1,5 @@
+Quantity,Mean,Low_2.5,High_97.5
+F1 of P,0.373,0.3284,0.4162
+P minus B0 word TF-IDF (raw text),0.0829,0.0369,0.1293
+P minus LEX word + char + style,0.0696,0.0219,0.1177
+P minus E3 BERTweet,0.0419,0.018,0.0654

@@ -32,3 +32,10 @@ htmlcov/
 *.log
 .DS_Store
 Thumbs.db
+
+# Cached embeddings (recomputed by notebook 06)
+research/cache/
+data/cache/
+
+# Extra public data sets downloaded by the research scripts
+data/external/

@@ -1,0 +1,5 @@
+Group,Train_Share,Train_Sarcastic_Share,Test_Share,Test_Sarcastic_Share,Test_Recall,Test_False_Positive_Rate
+no sentiment,0.2189,0.2292,0.2421,0.0413,0.2857,0.1754
+positive only,0.3781,0.2616,0.3964,0.2018,0.5446,0.3183
+negative only,0.1814,0.2321,0.2043,0.0559,0.3750,0.3259
+both,0.2215,0.2656,0.1571,0.2636,0.5862,0.3642
