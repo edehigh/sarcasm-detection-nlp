@@ -430,7 +430,7 @@ Notebook 06 needs two extra packages and an internet connection for the first ru
 python -m pip install -r requirements-encoders.txt
 ```
 
-We have not checked whether the course virtual environment contains `torch` and `transformers`. Notebooks 00 to 05 do not need them.
+The course virtual environment already contains `torch` and `transformers`, so no installation is needed there. The first run downloads four models, about 3 GB in total. Notebooks 00 to 05 and 07 do not need these packages.
 
 ### 11.5 Extended analyses (scripts in `research/experiments/`)
 
@@ -487,12 +487,15 @@ The interval comes from a paired bootstrap, which redraws the 1,400 test tweets 
 - Results are saved as CSV files and figures by the notebooks, with metrics rounded to four decimals.
 - The notebooks in this repository are saved with their outputs, executed top to bottom from a clean kernel.
 
-Tested environments. The notebooks were executed from a clean kernel, with empty `reports/` folders, in two environments:
+Tested environments. The notebooks were executed from a clean kernel in three environments:
 
 | Environment | Outcome |
 |---|---|
-| Python 3.12, versions pinned in `requirements.txt` | All six notebooks run without errors. These are the saved results. |
+| Python 3.12, versions pinned in `requirements.txt` | All notebooks run without errors. These are the saved results. |
+| Course virtual environment on the NLP VM (Python 3.12.3, scikit-learn 1.9.0, torch 2.13.0, transformers 5.14.1, no Pandas, 4 CPU cores, 5.8 GiB of memory, no GPU) | All eight notebooks run without errors in 977 seconds in total. Notebook 06 takes 793 of those seconds, including the model downloads, and uses at most 2.3 GB of memory. See the note below for how the results compared. |
 | Python 3.9, scikit-learn 1.2.2, NumPy 1.26.4, SciPy 1.10.1, Matplotlib 3.5.3, Pandas 1.5.3, NLTK 3.8.1 | All six notebooks run without errors. Every result file is identical to the saved one, with one exception below. |
+
+Results in the course virtual environment. Every result file of notebooks 02 to 05 and 07 is identical to the saved one. In notebook 06 the test results of the proposed method are identical (F1 0.3732, interval 0.3284 to 0.4162). The embeddings differ slightly between machines, so a few single-encoder values change in the fourth decimal (for example 0.7378 to 0.7377), and the mean threshold-tuning gains change from +0.0191 to +0.0197 in cross-validation and from -0.0131 to -0.0143 on the test set.
 
 Known version-dependent result. In notebook 05, one tweet lies almost exactly on the decision boundary of one configuration (class-weighted Logistic Regression with TF-IDF and linguistic features, official test set). The older environment classifies it differently, which changes that configuration's test F1 from 0.2912 to 0.2938. All validation results, all results of notebooks 02 to 04, and the other 31 rows of notebook 05's metrics file are identical in both environments.
 
