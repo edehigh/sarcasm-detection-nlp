@@ -83,7 +83,8 @@ sarcasm-detection-nlp/
 │   ├── linguistic_features.py
 │   ├── features.py
 │   ├── models.py
-│   └── evaluation.py
+│   ├── evaluation.py
+│   └── tables.py
 ├── reports/
 │   ├── figures/
 │   │   ├── class_weighting/
@@ -118,6 +119,7 @@ The `src/` directory contains the reusable implementation. The notebooks call th
 | `src/features.py` | Apply a feature extractor to every text; append feature arrays to the TF-IDF matrix |
 | `src/models.py` | Create Logistic Regression and Linear SVM with one shared configuration |
 | `src/evaluation.py` | Compute, print, save, and load metrics; plot confusion matrices |
+| `src/tables.py` | Print and save small result tables without Pandas |
 
 ## 5. Requirements
 
@@ -128,10 +130,11 @@ The `src/` directory contains the reusable implementation. The notebooks call th
 | scikit-learn | 1.9.0 | Machine-learning models and evaluation |
 | NLTK | 3.10.2 | VADER sentiment analysis |
 | Matplotlib | 3.11.1 | Data visualization |
-| Pandas | 3.1.1 | Exploratory tables in notebook 01 only |
 | ipykernel | 7.3.0 | Jupyter notebook execution |
 
 The saved results were produced with Python 3.12 and the versions above, which are pinned in `requirements.txt`.
+
+No notebook needs Pandas. Small result tables are printed and saved by `src/tables.py`. Only the optional scripts in `research/experiments/` import Pandas.
 
 The code does not depend on these exact versions. It was also run end to end with Python 3.9, scikit-learn 1.2.2, NumPy 1.26.4, SciPy 1.10.1, Matplotlib 3.5.3, Pandas 1.5.3, and NLTK 3.8.1. See Section 12 for how the results compared.
 
