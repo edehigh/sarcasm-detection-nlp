@@ -8,8 +8,8 @@ This project investigates whether localized sentiment incongruity and linguistic
 
 The system classifies each tweet as:
 
-- `0` — Non-sarcastic
-- `1` — Sarcastic
+- `0`: Non-sarcastic
+- `1`: Sarcastic
 
 We compare conventional machine-learning baselines against sentiment-enhanced models. We also examine two follow-up questions: whether sliding-window sentiment segmentation works better than non-overlapping segmentation, and how much class weighting changes the results.
 
