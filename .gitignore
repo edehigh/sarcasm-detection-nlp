@@ -33,9 +33,9 @@ htmlcov/
 .DS_Store
 Thumbs.db
 
-# Cached embeddings (recomputed by notebook 06)
+# Embeddings cached by the development scripts (the notebooks use data/cache/,
+# which is committed so that every machine gets the same numbers)
 research/cache/
-data/cache/
 
 # Extra public data sets downloaded by the research scripts
 data/external/
