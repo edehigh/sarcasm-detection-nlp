@@ -24,5 +24,5 @@ Frozen Twitter encoder experiment - findings
    P:   CV F1 0.5364 -> converted to test share 0.4071 -> measured test F1 0.3732
 
 5. Compute
-   Embedding time for the two encoders in P during this run: 50 s
+   Embedding time for the two encoders in P during this run: 0 s
    (a value near zero means the embeddings were loaded from data/cache)

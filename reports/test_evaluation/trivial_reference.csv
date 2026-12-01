@@ -1,0 +1,2 @@
+Model,Accuracy,Precision,Recall,F1_sarcastic,Macro_F1
+Always Sarcastic,0.1429,0.1429,1.0000,0.2500,0.1250

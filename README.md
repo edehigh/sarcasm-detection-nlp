@@ -75,14 +75,20 @@ sarcasm-detection-nlp/
 │   ├── 04_sliding_window_experiment.ipynb
 │   ├── 05_class_weight_experiment.ipynb
 │   ├── 06_frozen_encoder_experiment.ipynb
-│   └── 07_proposal_checks.ipynb
+│   ├── 07_proposal_checks.ipynb
+│   ├── 08_additional_experiments.ipynb
+│   └── 09_finetune_bertweet.ipynb
 ├── src/
 │   ├── __init__.py
 │   ├── data_loader.py
 │   ├── sentiment_features.py
 │   ├── linguistic_features.py
+│   ├── style_features.py
 │   ├── features.py
 │   ├── models.py
+│   ├── experiment_models.py
+│   ├── encoder_features.py
+│   ├── class_ratio.py
 │   ├── evaluation.py
 │   └── tables.py
 ├── reports/
@@ -100,9 +106,12 @@ sarcasm-detection-nlp/
 │   ├── sliding_window/
 │   │   ├── sliding_window_metrics.csv
 │   │   └── segmentation_comparison.csv
-│   └── class_weighting/
-│       ├── class_weight_metrics.csv
-│       └── cross_validation_summary.csv
+│   ├── class_weighting/
+│   │   ├── class_weight_metrics.csv
+│   │   └── cross_validation_summary.csv
+│   ├── frozen_encoders/      (notebook 06)
+│   ├── proposal_checks/      (notebook 07)
+│   └── extended/             (notebooks 08 and 09)
 ├── .gitignore
 ├── LICENSE-DATA
 ├── README.md
@@ -117,7 +126,11 @@ The `src/` directory contains the reusable implementation. The notebooks call th
 | `src/sentiment_features.py` | Create the VADER analyzer; whole-text, non-overlapping, and sliding-window sentiment features |
 | `src/linguistic_features.py` | Tokenize a tweet; count exclamation marks, question marks, negations, and intensifiers |
 | `src/features.py` | Apply a feature extractor to every text; append feature arrays to the TF-IDF matrix |
+| `src/style_features.py` | Normalize a tweet (remove URLs, mentions and '#'); count 14 surface style cues |
 | `src/models.py` | Create Logistic Regression and Linear SVM with one shared configuration |
+| `src/experiment_models.py` | Lexical models, encoder heads, cross-validation splits and averaging shared by notebooks 06 and 08 |
+| `src/encoder_features.py` | Embed tweets with a frozen pretrained encoder and cache the vectors |
+| `src/class_ratio.py` | True and false positive rates, F1 at another class share, paired bootstrap |
 | `src/evaluation.py` | Compute, print, save, and load metrics; plot confusion matrices |
 | `src/tables.py` | Print and save small result tables without Pandas |
 
@@ -134,7 +147,7 @@ The `src/` directory contains the reusable implementation. The notebooks call th
 
 The saved results were produced with Python 3.12 and the versions above, which are pinned in `requirements.txt`.
 
-No notebook needs Pandas. Small result tables are printed and saved by `src/tables.py`. Only the optional scripts in `research/experiments/` import Pandas.
+No notebook needs Pandas. Small result tables are printed and saved by `src/tables.py`. Only the development scripts in `research/experiments/` import Pandas; their results are reproduced by notebooks 06 to 09.
 
 The code does not depend on these exact versions. It was also run end to end with Python 3.9, scikit-learn 1.2.2, NumPy 1.26.4, SciPy 1.10.1, Matplotlib 3.5.3, Pandas 1.5.3, and NLTK 3.8.1. See Section 12 for how the results compared.
 
@@ -327,9 +340,13 @@ Run the notebooks in numerical order, from the `notebooks/` directory:
 | `04_sliding_window_experiment.ipynb` | Compare non-overlapping and sliding-window segmentation | `reports/sliding_window/`, 1 figure |
 | `05_class_weight_experiment.ipynb` | Measure the effect of class weighting, with cross-validation and a comparison with published results | `reports/class_weighting/`, 1 figure |
 | `06_frozen_encoder_experiment.ipynb` | Optional. Test frozen Twitter encoders, threshold tuning and the effect of the class share. Needs `torch` and `transformers` | `reports/frozen_encoders/`, 1 figure |
-| `07_proposal_checks.ipynb` | Compare localized with whole-text sentiment under class weighting, bootstrap the test differences, and analyse the errors | `reports/proposal_checks/` |
+| `07_proposal_checks.ipynb` | Compare localized with whole-text sentiment under class weighting, bootstrap the test differences, and analyze the errors | `reports/proposal_checks/` |
+| `08_additional_experiments.ipynb` | Why the follow-up model raises more false alarms on the test set, a learning curve, and a second data set (SemEval-2018 irony). Needs `torch` and `transformers`; run after notebook 06 | `reports/extended/` |
+| `09_finetune_bertweet.ipynb` | Fine-tuned BERTweet benchmark, three seeds. Needs a GPU | `reports/extended/finetune_reference.csv` |
 
-Order matters for one step: notebook 03 reads `reports/validation/validation_metrics.csv`, which notebook 02 writes.
+Order matters in two places: notebook 03 reads `reports/validation/validation_metrics.csv`, which notebook 02 writes, and notebook 08 reuses the embeddings that notebook 06 caches in `data/cache/`. Notebook 08 downloads the two SemEval-2018 files (about 0.5 MB) into `data/external/` on its first run.
+
+Cached embeddings. The frozen-encoder embeddings of all tweets are stored in `data/cache/` (84 MB). Notebooks 06 and 08 load them instead of recomputing them, so every machine gets exactly the same numbers and no model needs to be downloaded. To recompute the embeddings from the tweets, delete `data/cache/` before running notebook 06; the first run then downloads four models (about 3 GB), and the last digits of a few encoder results can change slightly with the PyTorch version.
 
 Working directory: the notebooks expect to be executed from the `notebooks/` directory, because project paths are resolved relative to the notebook working directory. If a notebook reports that it cannot import `src`, confirm that its working directory is `notebooks/`.
 
@@ -369,6 +386,7 @@ Sarcastic-class F1 is the primary metric. It is the official metric of iSarcasmE
 - The proposed model improves slightly over the TF-IDF + Logistic Regression baseline, but it finds only 9 of the 200 sarcastic test tweets.
 - The linguistic-only ablation scores slightly higher than the full proposed model, so these results do not show an additional benefit from localized VADER features.
 - Sliding-window segmentation gives the same test scores as non-overlapping segmentation.
+- For reference, labelling every test tweet as sarcastic gives a sarcastic F1 of 0.2500 (precision 0.1429, recall 1.0000). Notebook 03 saves this to `reports/test_evaluation/trivial_reference.csv`.
 
 ### 11.2 Effect of class weighting (notebook 05)
 
@@ -383,19 +401,19 @@ With default class weights, Logistic Regression almost never predicts "sarcastic
 
 - Class weighting has a much larger effect than any of the added features.
 - The model selected on the validation split reaches a test F1 of 0.2912.
-- The proposed feature set has the highest test score (0.3231), but validation did not select it, so we do not present it as our result.
+- The proposed feature set has the highest test score (0.3231), but validation did not select it. The report presents it as the main result because it was fixed in the proposal before any results were seen, and it also reports the validation-selected model.
 - In repeated cross-validation on the training data, linguistic features give a small, consistent gain (+0.0144 on average, better in 14 of 15 splits). Localized VADER features give none (-0.0016 on average). On the test set, localized VADER features appear to help by about 0.03. Notebook 07 explains this difference (section 11.6).
 
 ### 11.3 Comparison with published results
 
-The iSarcasmEval organisers report results on the same test set with the same metric (Abu Farha et al., 2022, Table 6).
+The iSarcasmEval organizers report results on the same test set with the same metric (Abu Farha et al., 2022, Table 6).
 
 | System | Sarcastic F1 |
 |---|---:|
 | Top-ranked team (rank 1 of 43) | 0.605 |
-| Organisers' BERT baseline | 0.348 |
+| Organizers' BERT baseline | 0.348 |
 | Our validation-selected model (balanced weights) | 0.2912 |
-| Organisers' SVM baseline | 0.275 |
+| Organizers' SVM baseline | 0.275 |
 | Our TF-IDF + Linear SVM (default weights) | 0.2310 |
 | Our proposed model (default weights) | 0.0818 |
 
@@ -432,30 +450,18 @@ python -m pip install -r requirements-encoders.txt
 
 The course virtual environment already contains `torch` and `transformers`, so no installation is needed there. The first run downloads four models, about 3 GB in total. Notebooks 00 to 05 and 07 do not need these packages.
 
-### 11.5 Extended analyses (scripts in `research/experiments/`)
+### 11.5 Additional experiments (notebooks 08 and 09)
 
-Six further analyses were planned in `research/protocol.md` (addendum 4) before they were run. Their result files are in `reports/extended/`, and every number is listed in `research/research-log.md`.
+These analyses were planned in `research/protocol.md` (addendum 4) before they were run. They were first run as development scripts in `research/experiments/`; notebooks 08 and 09 now reproduce every number that the report uses, without Pandas.
 
-| Analysis | Main result |
-|---|---|
-| Second data set (SemEval-2018 irony detection), no re-tuning | Proposed method test F1 0.7217; lexical model 0.5687; 2018 top system 0.705 |
-| Fine-tuned BERTweet as a reference, 3 seeds | Mean test F1 0.4439, about 2 minutes per run on a laptop GPU. Fine-tuning beats the frozen method (0.3732) |
-| Learning curve | The proposed method with 277 training tweets (ROC AUC 0.6837) beats the lexical model with all 2,773 (0.6388) |
-| Subtask C, pick the sarcastic text of a pair, without training on pairs | Accuracy 0.745 on the 200 official pairs; lexical model 0.610; organisers' BERT baseline 0.765 |
-| Results by sarcasm type | Recall rises from 0.3945 to 0.6478 overall and for all six types. Satire, understatement and overstatement stay hard |
-| Why encoder ranking drops on the test set (post-hoc) | More false alarms on non-sarcastic test tweets (false positive rate 0.2563 to 0.3383). Tweet length alone gives ROC AUC 0.6908 on the test set and 0.4919 on the training set |
+| Analysis | Notebook | Main result |
+|---|---|---|
+| Why the follow-up model raises more false alarms on the test set (post-hoc) | 08 | False positive rate 0.2563 in cross-validation and 0.3383 on the test set. Tweet length alone gives ROC AUC 0.4919 on the training set and 0.6908 on the test set |
+| Learning curve | 08 | The proposed method with 277 training tweets (ROC AUC 0.6837) beats the lexical model with all 2,773 (0.6388) |
+| Second data set (SemEval-2018 irony detection), no re-tuning | 08 | Proposed method test F1 0.7217; word TF-IDF 0.5941; labelling every tweet as ironic 0.5680. Adding VADER features to TF-IDF changes cross-validation AUC by -0.0002 |
+| Fine-tuned BERTweet benchmark, 3 seeds | 09 | Seeds 42 and 44 reach 0.42 to 0.45 test F1 in every run (mean 0.436 in the saved run). Seed 43 reached 0.449 in the first run but failed to learn in the three later runs (F1 0.195, 0.000 and 0.000). GPU fine-tuning is not deterministic, so scores change between runs; the saved notebook shows the latest run |
 
-To re-run them (after notebook 06 has been run once):
-
-```bash
-cd research/experiments
-python a1_second_dataset.py      # needs the SemEval-2018 files in data/external/
-python a2_a5_a6.py               # needs task_C_En_test.csv in data/external/
-python a3_test_drop.py
-python a4_finetune_reference.py  # fine-tunes a model; a GPU is recommended
-```
-
-The extra data files come from the public repositories `Cyvhee/SemEval2018-Task3` and `iabufarha/iSarcasmEval` on GitHub. They are not stored in this repository.
+Notebook 08 reuses the embeddings that notebook 06 caches and downloads the two SemEval-2018 files from the public repository `Cyvhee/SemEval2018-Task3` on its first run. Notebook 09 needs a GPU; without one it stops with a message.
 
 ### 11.6 Checks promised in the proposal (notebook 07)
 
@@ -475,7 +481,7 @@ The interval comes from a paired bootstrap, which redraws the 1,400 test tweets 
 - Localized sentiment shows no advantage over whole-text sentiment. The test difference is -0.0043 (interval -0.0252 to +0.0160). In cross-validation, localized VADER is better in 5 of 15 splits.
 - The test gain from sentiment features reflects a difference between the training and test data. Used alone, the sentiment range has a ROC AUC of 0.5249 on the training data and 0.7061 on the test data. A value of 0.5 means no better than chance.
 - Most sarcastic tweets do not contain a visible contradiction. Only 23.53% of sarcastic training tweets and 29.00% of sarcastic test tweets have both a positive and a negative 4-token chunk. The largest group has positive chunks only (39.56% and 56.00%).
-- Most missed sarcasm needs knowledge that is not in the tweet. Of 40 randomly drawn false negatives read by hand, 6 show the contradiction in their words, 11 need general world knowledge, 15 need a specific outside reference, and 8 are other cases. The labels were assigned once and no second annotator checked them.
+- Most missed sarcasm needs knowledge that is not in the tweet. Of 40 randomly drawn false negatives, 6 show the contradiction in their words, 11 need general world knowledge, 15 need a specific outside reference, and 8 are other cases. All three authors checked the labels; no agreement score was computed.
 
 ## 12. Reproducibility Notes
 
@@ -492,7 +498,7 @@ Tested environments. The notebooks were executed from a clean kernel in three en
 | Environment | Outcome |
 |---|---|
 | Python 3.12, versions pinned in `requirements.txt` | All notebooks run without errors. These are the saved results. |
-| Course virtual environment on the NLP VM (Python 3.12.3, scikit-learn 1.9.0, torch 2.13.0, transformers 5.14.1, no Pandas, 4 CPU cores, 5.8 GiB of memory, no GPU) | All eight notebooks run without errors in 977 seconds in total. Notebook 06 takes 793 of those seconds, including the model downloads, and uses at most 2.3 GB of memory. See the note below for how the results compared. |
+| Course virtual environment on the NLP VM (Python 3.12.3, scikit-learn 1.9.0, torch 2.13.0, transformers 5.14.1, no Pandas, 4 CPU cores, 5.8 GiB of memory, no GPU) | Notebooks 00 to 07 run without errors in 977 seconds in total (notebooks 08 and 09 were added after this run). Notebook 06 takes 793 of those seconds, including the model downloads, and uses at most 2.3 GB of memory. See the note below for how the results compared. |
 | Python 3.9, scikit-learn 1.2.2, NumPy 1.26.4, SciPy 1.10.1, Matplotlib 3.5.3, Pandas 1.5.3, NLTK 3.8.1 | All six notebooks run without errors. Every result file is identical to the saved one, with one exception below. |
 
 Results in the course virtual environment. Every result file of notebooks 02 to 05 and 07 is identical to the saved one. In notebook 06 the test results of the proposed method are identical (F1 0.3732, interval 0.3284 to 0.4162). The embeddings differ slightly between machines, so a few single-encoder values change in the fourth decimal (for example 0.7378 to 0.7377), and the mean threshold-tuning gains change from +0.0191 to +0.0197 in cross-validation and from -0.0131 to -0.0143 on the test set.
@@ -519,7 +525,7 @@ These files allow us to inspect the results without rerunning every experiment.
 - Sarcasm that depends on context, world knowledge, or the author's intent cannot be recovered from word and sentiment features alone.
 - The localized sentiment range grows with tweet length (correlation 0.44 in notebook 01). The models do not correct for this.
 - Classifier hyperparameters other than class weighting are not tuned.
-- The error analysis in notebook 07 uses the test labels and one reader, so it explains the results and does not prove a cause.
+- The error analysis in notebook 07 uses the test labels and 40 tweets checked by the authors without an agreement score, so it explains the results and does not prove a cause.
 - Differences between feature sets are small compared with the variation between data splits (notebook 05), so they should be read with caution.
 
 ## 15. References
